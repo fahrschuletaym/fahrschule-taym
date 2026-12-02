@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { getAdminSessionDatabase } from "@/lib/admin/session";
 import { sendMpuNotifications } from "@/lib/mpu/email";
 import { isValidBirthDate, isValidBirthPlace, normalizeBirthPlace } from "@/lib/mpu/birth-details";
+import { isAllowedMpuRequest } from "@/lib/mpu/origin";
 
 
 import {
@@ -427,8 +428,7 @@ export async function POST(
 ) {
   try {
     limitAttempts(request);
-    const origin = request.headers.get("origin");
-    if (origin && origin !== request.nextUrl.origin) {
+    if (!isAllowedMpuRequest(request)) {
       throw new RequestError("Diese Anfrage ist nicht erlaubt.", 403);
     }
     // --------------------------------------------------

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession, getAdminSessionDatabase } from "@/lib/admin/session";
 import { sendMpuClientConfirmation, sendMpuAdminNotification } from "@/lib/mpu/email";
+import { isAllowedMpuRequest } from "@/lib/mpu/origin";
 
 type Params = { params: Promise<{ id: string; kind: string }> };
 const validId = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
@@ -17,7 +18,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
 
 export async function POST(request: NextRequest, { params }: Params) {
   if (!await getAdminSession()) return new NextResponse(null, { status: 401 });
-  if (request.headers.get("origin") !== request.nextUrl.origin) return new NextResponse(null, { status: 403 });
+  if (!isAllowedMpuRequest(request)) return new NextResponse(null, { status: 403 });
   const { id, kind } = await params;
   if (!validId(id) || kind !== "notifications") return new NextResponse(null, { status: 404 });
   const pool = getAdminSessionDatabase();

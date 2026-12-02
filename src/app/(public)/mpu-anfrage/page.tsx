@@ -2039,23 +2039,10 @@ export default function MpuRequestPage() {
                     disabled={isSubmitting}
                   >
 
-                    {isSubmitting ? (
-
-                      <>
-                        <span className="mpu-spinner" />
-
-                        Anfrage wird gesendet ...
-                      </>
-
-                    ) : (
-
-                      <>
-                        <Icon name="send" size={22} />
-
-                        MPU-Anfrage senden
-                      </>
-
-                    )}
+                    <span aria-hidden="true">
+                      {isSubmitting ? <span className="mpu-spinner" /> : <Icon name="send" size={22} />}
+                    </span>
+                    <span>{isSubmitting ? "Anfrage wird gesendet ..." : "MPU-Anfrage senden"}</span>
 
                   </button>
 
