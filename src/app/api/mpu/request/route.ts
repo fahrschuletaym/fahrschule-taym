@@ -566,6 +566,8 @@ export async function POST(
     const reference = `MPU-${new Date().getUTCFullYear()}-${randomUUID().replaceAll("-", "").toUpperCase()}`;
     const photoId = randomUUID();
     const signatureId = randomUUID();
+    const photoData = Buffer.from(await photo.arrayBuffer());
+    const signatureData = Buffer.from(await signature.arrayBuffer());
     const client = await getAdminSessionDatabase().connect();
     let createdAt: Date;
     try {
@@ -578,7 +580,7 @@ export async function POST(
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,true,NOW(),$13,$14) RETURNING "createdAt"`,
         [id, reference, firstName, lastName, email, phone, pricing.categories, reasons, otherReason, photoId, signatureId, pricing.totalPrice, birthDate || null, birthPlace || null]
       );
-      await client.query('INSERT INTO mpu_documents ("id", "requestId", "kind", "mimeType", "data") VALUES ($1,$2,$3,$4,$5),($6,$2,$7,$8,$9)', [photoId, id, "photo", photo.type, Buffer.from(await photo.arrayBuffer()), signatureId, "signature", signature.type, Buffer.from(await signature.arrayBuffer())]);
+      await client.query('INSERT INTO mpu_documents ("id", "requestId", "kind", "mimeType", "data") VALUES ($1,$2,$3,$4,$5),($6,$2,$7,$8,$9)', [photoId, id, "photo", photo.type, photoData, signatureId, "signature", signature.type, signatureData]);
       createdAt = result.rows[0].createdAt;
       await client.query("COMMIT");
     } catch (error) {
@@ -587,8 +589,9 @@ export async function POST(
     } finally {
       client.release();
     }
-    const notifications = await sendMpuNotifications({ reference, firstName, lastName, email, categories: pricing.categories, totalPrice: pricing.totalPrice, createdAt }, { reference, createdAt });
-    await getAdminSessionDatabase().query('UPDATE mpu_requests SET "clientEmailSent"=$1, "adminEmailSent"=$2, "updatedAt"=NOW() WHERE id=$3', [notifications.clientEmailSent, notifications.adminEmailSent, id]).catch(() => console.error("[MPU_REQUEST] Notification status update failed"));
+    const clientEmailData = { reference, firstName, lastName, email, categories: pricing.categories, totalPrice: pricing.totalPrice, createdAt };
+    const notifications = await sendMpuNotifications(clientEmailData, { ...clientEmailData, phone, birthDate: birthDate || null, birthPlace: birthPlace || null, reasons, otherReason, photo: { data: photoData, mimeType: photo.type }, signature: { data: signatureData, mimeType: signature.type } });
+    await getAdminSessionDatabase().query('UPDATE mpu_requests SET "clientEmailSent"="clientEmailSent" OR $1, "adminEmailSent"="adminEmailSent" OR $2, "updatedAt"=NOW() WHERE id=$3', [notifications.clientEmailSent, notifications.adminEmailSent, id]).catch(() => console.error("[MPU_REQUEST] Notification status update failed"));
     return jsonResponse({ success: true, reference, totalPrice: pricing.totalPrice, clientEmailSent: notifications.clientEmailSent });
   } catch (error: unknown) {
     if (error instanceof RequestError) {

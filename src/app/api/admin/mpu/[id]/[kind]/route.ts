@@ -22,13 +22,19 @@ export async function POST(request: NextRequest, { params }: Params) {
   const { id, kind } = await params;
   if (!validId(id) || kind !== "notifications") return new NextResponse(null, { status: 404 });
   const pool = getAdminSessionDatabase();
-  const result = await pool.query('SELECT * FROM mpu_requests WHERE id=$1', [id]);
+  const result = await pool.query(`SELECT *, to_char("birthDate", 'YYYY-MM-DD') AS "birthDateText" FROM mpu_requests WHERE id=$1`, [id]);
   const row = result.rows[0];
   if (!row) return new NextResponse(null, { status: 404 });
-  const [client, admin] = await Promise.all([
-    row.clientEmailSent ? Promise.resolve(null) : sendMpuClientConfirmation({ reference: row.reference, firstName: row.firstName, lastName: row.lastName, email: row.email, categories: row.categories, totalPrice: Number(row.totalPrice), createdAt: row.createdAt }),
-    row.adminEmailSent ? Promise.resolve(null) : sendMpuAdminNotification({ reference: row.reference, createdAt: row.createdAt }),
-  ]);
+  const data = { reference: row.reference, firstName: row.firstName, lastName: row.lastName, email: row.email, categories: row.categories, totalPrice: Number(row.totalPrice), createdAt: row.createdAt };
+  let admin = null;
+  if (!row.adminEmailSent) {
+    const documents = await pool.query<{ kind: string; data: Buffer; mimeType: string }>('SELECT kind, data, "mimeType" FROM mpu_documents WHERE "requestId"=$1', [id]);
+    const photo = documents.rows.find((document) => document.kind === "photo");
+    const signature = documents.rows.find((document) => document.kind === "signature");
+    if (photo && signature) admin = await sendMpuAdminNotification({ ...data, phone: row.phone, birthDate: row.birthDateText, birthPlace: row.birthPlace, reasons: row.reasons, otherReason: row.otherReason, photo, signature });
+    else console.error("[MPU_EMAIL] admin retry documents unavailable");
+  }
+  const client = row.clientEmailSent ? null : await sendMpuClientConfirmation(data);
   await pool.query('UPDATE mpu_requests SET "clientEmailSent" = "clientEmailSent" OR $1, "adminEmailSent" = "adminEmailSent" OR $2, "updatedAt" = NOW() WHERE id=$3', [client?.success ?? false, admin?.success ?? false, id]);
   return NextResponse.redirect(new URL("/admin/mpu", request.url), 303);
 }
