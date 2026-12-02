@@ -180,26 +180,26 @@ model LicenseApplication {
   updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   // Fields used by the candidate application workflow.
-  userId                     String?   @map("user_id") @db.Uuid
-  reference                  String?   @unique @db.VarChar(80)
-  category                   String?   @db.VarChar(20)
-  residentialAddress         String?   @map("residential_address") @db.VarChar(200)
-  confirmedInformation       Boolean   @default(false) @map("confirmed_information")
-  acceptedDocumentProcessing Boolean   @default(false) @map("accepted_document_processing")
-  currency                   String?   @db.VarChar(3)
-  trainingPriceCents         Int?      @map("training_price_cents")
-  registrationFeeCents       Int?      @map("registration_fee_cents")
-  totalPriceCents            Int?      @map("total_price_cents")
-  pricingVersion             String?   @map("pricing_version") @db.VarChar(80)
-  admissionReviewRequired    Boolean   @default(false) @map("admission_review_required")
-  admissionReviewIssues      Json      @default("[]") @map("admission_review_issues")
-  documentCount              Int       @default(0) @map("document_count")
-  locale                     String    @default("de") @db.VarChar(2)
-  revision                   Int       @default(0)
-  informationConfirmedAt     DateTime? @map("information_confirmed_at") @db.Timestamptz(3)
+  userId                       String?   @map("user_id") @db.Uuid
+  reference                    String?   @unique @db.VarChar(80)
+  category                     String?   @db.VarChar(20)
+  residentialAddress           String?   @map("residential_address") @db.VarChar(200)
+  confirmedInformation         Boolean   @default(false) @map("confirmed_information")
+  acceptedDocumentProcessing   Boolean   @default(false) @map("accepted_document_processing")
+  currency                     String?   @db.VarChar(3)
+  trainingPriceCents           Int?      @map("training_price_cents")
+  registrationFeeCents         Int?      @map("registration_fee_cents")
+  totalPriceCents              Int?      @map("total_price_cents")
+  pricingVersion               String?   @map("pricing_version") @db.VarChar(80)
+  admissionReviewRequired      Boolean   @default(false) @map("admission_review_required")
+  admissionReviewIssues        Json      @default("[]") @map("admission_review_issues")
+  documentCount                Int       @default(0) @map("document_count")
+  locale                       String    @default("de") @db.VarChar(2)
+  revision                     Int       @default(0)
+  informationConfirmedAt       DateTime? @map("information_confirmed_at") @db.Timestamptz(3)
   documentProcessingAcceptedAt DateTime? @map("document_processing_accepted_at") @db.Timestamptz(3)
-  confirmationVersion        String?   @map("confirmation_version") @db.VarChar(80)
-  candidateSnapshot          Json?     @map("candidate_snapshot")
+  confirmationVersion          String?   @map("confirmation_version") @db.VarChar(80)
+  candidateSnapshot            Json?     @map("candidate_snapshot")
 
   documents     CandidateDocument[]
   statusHistory ApplicationStatusHistory[]
@@ -527,35 +527,108 @@ model PasswordResetRequest {
 
 // Durable queues for private object cleanup and submission emails.
 model ApplicationStorageCleanupJob {
-  id String @id @db.Uuid
-  bucket String @db.VarChar(100)
-  storageKey String @map("storage_key") @db.VarChar(500)
-  attempts Int @default(0)
-  lastErrorCode String? @map("last_error_code") @db.VarChar(100)
+  id            String   @id @db.Uuid
+  bucket        String   @db.VarChar(100)
+  storageKey    String   @map("storage_key") @db.VarChar(500)
+  attempts      Int      @default(0)
+  lastErrorCode String?  @map("last_error_code") @db.VarChar(100)
   nextAttemptAt DateTime @map("next_attempt_at") @db.Timestamptz(3)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
   @@unique([bucket, storageKey])
   @@map("application_storage_cleanup_jobs")
 }
 
 model ApplicationEmailJob {
-  id String @id @db.Uuid
-  applicationId String @map("application_id") @db.Uuid
-  kind String @db.VarChar(20)
-  status String @db.VarChar(20)
-  payload Json
-  idempotencyKey String @unique @map("idempotency_key") @db.VarChar(200)
-  attempts Int @default(0)
-  firstAttemptAt DateTime? @map("first_attempt_at") @db.Timestamptz(3)
-  nextAttemptAt DateTime? @map("next_attempt_at") @db.Timestamptz(3)
-  leaseToken String? @map("lease_token") @db.Uuid
-  leaseExpiresAt DateTime? @map("lease_expires_at") @db.Timestamptz(3)
-  providerEmailId String? @map("provider_email_id") @db.VarChar(200)
-  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz(3)
-  lastErrorCode String? @map("last_error_code") @db.VarChar(100)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  id              String    @id @db.Uuid
+  applicationId   String    @map("application_id") @db.Uuid
+  kind            String    @db.VarChar(20)
+  status          String    @db.VarChar(20)
+  payload         Json
+  idempotencyKey  String    @unique @map("idempotency_key") @db.VarChar(200)
+  attempts        Int       @default(0)
+  firstAttemptAt  DateTime? @map("first_attempt_at") @db.Timestamptz(3)
+  nextAttemptAt   DateTime? @map("next_attempt_at") @db.Timestamptz(3)
+  leaseToken      String?   @map("lease_token") @db.Uuid
+  leaseExpiresAt  DateTime? @map("lease_expires_at") @db.Timestamptz(3)
+  providerEmailId String?   @map("provider_email_id") @db.VarChar(200)
+  acceptedAt      DateTime? @map("accepted_at") @db.Timestamptz(3)
+  lastErrorCode   String?   @map("last_error_code") @db.VarChar(100)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+
   @@unique([applicationId, kind])
   @@map("application_email_jobs")
+}
+
+model MpuRequest {
+  id        String @id @default(cuid())
+  reference String @unique
+
+  // Informations personnelles
+  firstName String
+  lastName  String
+  email     String
+  phone     String
+  birthDate DateTime? @db.Date
+  birthPlace String?
+
+  // Catégories de permis sélectionnées
+  categories String[]
+
+  // Motifs de la demande MPU
+  reasons     String[]
+  otherReason String?
+
+  // Photo et signature
+  photoUrl     String
+  signatureUrl String
+
+  // Informations tarifaires
+  totalPrice Decimal @db.Decimal(10, 2)
+  currency   String  @default("EUR")
+
+  // Statut de la demande
+  status MpuRequestStatus @default(PENDING)
+
+  // Consentement
+  privacyAccepted Boolean
+  consentDate     DateTime @default(now())
+
+  // Notifications par email
+  clientEmailSent Boolean @default(false)
+  adminEmailSent  Boolean @default(false)
+
+  // Dates
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  documents MpuDocument[]
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@map("mpu_requests")
+}
+
+model MpuDocument {
+  id        String     @id
+  requestId String
+  kind      String
+  mimeType  String
+  data      Bytes
+  request   MpuRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, kind])
+  @@map("mpu_documents")
+}
+
+enum MpuRequestStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
 }

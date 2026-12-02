@@ -954,6 +954,8 @@ export default function HomePage() {
                 {t.heroDescription}
               </p>
 
+              <Link href={href("/mpu-anfrage")} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#397900] bg-white px-5 py-2.5 text-sm font-bold text-[#245500] shadow-sm transition hover:bg-[#f1f7e7]">MPU-Anfrage <ArrowRight size={17} /></Link>
+
               {/* Boutons PC */}
 
               <div className="mt-5 hidden flex-wrap items-center gap-3 md:flex">

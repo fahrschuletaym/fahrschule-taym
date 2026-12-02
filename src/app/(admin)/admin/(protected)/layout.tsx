@@ -285,6 +285,11 @@ const ADMIN_NAVIGATION = [
     href: "/admin/applications",
     icon: ClipboardList,
   },
+  {
+    id: "mpu",
+    href: "/admin/mpu",
+    icon: ClipboardList,
+  },
 ] as const;
 
 /* ============================================================
@@ -410,6 +415,7 @@ function AdminNavigation({
   const labels = {
     dashboard: t.dashboard,
     applications: t.applications,
+    mpu: "MPU-Anfragen",
   };
 
   return (

@@ -1837,6 +1837,8 @@ export default function CandidateDashboardPage() {
           className="grid grid-cols-2 gap-3 lg:grid-cols-4"
           aria-label={t("Schnellzugriff")}
         >
+          <QuickAction href="/mpu-anfrage" icon={ClipboardList} title="MPU-Anfrage" subtitle="MPU-Vorbereitung" />
+
           <QuickAction
             href={PATHS.application}
             icon={ClipboardList}
